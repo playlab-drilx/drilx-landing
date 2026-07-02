@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>drilx — 매 슛이, 기록이 된다</title>
+<meta name="description" content="폰을 세워두고 던지기만 하세요. drilx가 슛 궤적을 추적하고, 판정하고, 코치합니다. 구독 없음 · 계정 없음 · 기록은 폰에만. 무료 10세션, 이후 ₩19,900 한 번이면 평생.">
+<meta property="og:title" content="drilx — 매 슛이, 기록이 된다">
+<meta property="og:description" content="온디바이스 AI 슛 트래킹. 무료 10세션, ₩19,900 한 번이면 평생.">
+<meta property="og:url" content="https://drilx.app">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ff6b00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ==== drilx design tokens — 앱 DrilxTheme 미러 ==== */
+:root{
+  --bg:#ffffff;
+  --surface:#f5f5f3;
+  --text:#000000;
+  --text2:rgba(0,0,0,.55);
+  --accent:#ff6b00;              /* Classic Energy orange (1.0,.42,0) */
+  --accent2:#f5a361;
+  --hot:#73cc4d;                 /* zone ≥50% */
+  --warm:#fabf2e;                /* 40–50% */
+  --cold:#e64d3d;                /* <40% */
+  --dark-bg:#050508;             /* Future Tech */
+  --dark-surface:#12141a;
+  --neon:#c7ff00;                /* neon lime (.78,1,0) */
+  --cyan:#00e5ff;
+  --disp:'Anton',sans-serif;     /* 영문 디스플레이 전용 — 한글 금지 */
+  --body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;
+     -webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all}
+.disp{font-family:var(--disp);font-weight:400;letter-spacing:.02em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+section{padding:112px 0}
+h2{font-size:clamp(26px,4.2vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.22}
+.sub{color:var(--text2);font-size:clamp(15px,2vw,18px);margin-top:14px;max-width:560px}
+.kicker{font-family:var(--disp);font-size:13px;letter-spacing:.22em;color:var(--accent);margin-bottom:14px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .ball,.pulse{animation:none!important}
+}
+
+/* ==== nav ==== */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,0,0,.06)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:var(--disp);font-size:24px;color:var(--accent);text-decoration:none}
+.nav-cta{font-size:13px;font-weight:700;color:#fff;background:var(--accent);
+         padding:9px 16px;border-radius:99px;text-decoration:none}
+
+/* ==== hero ==== */
+.hero{min-height:calc(100svh - 60px);padding:150px 0 80px;display:grid;
+      grid-template-columns:1.08fr .92fr;gap:64px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1.12}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .tagline{font-family:var(--disp);font-size:13px;letter-spacing:.24em;color:var(--text2);margin-bottom:18px}
+.hero .sub{font-size:clamp(16px,2.2vw,19px)}
+.hero-ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;font-weight:700;font-size:16px;padding:16px 26px;border-radius:16px;
+     text-decoration:none;transition:transform .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--text)}
+.hero-note{font-size:13px;color:var(--text2);margin-top:12px}
+
+/* phone mock — Future Tech 화면 */
+.phone-wrap{position:relative;display:flex;justify-content:center}
+.phone-wrap::before{content:"";position:absolute;inset:-14% -22%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,107,0,.15),transparent 72%)}
+.phone{position:relative;width:min(330px,84vw);background:#111;border-radius:44px;padding:12px;
+       box-shadow:0 30px 70px rgba(0,0,0,.28)}
+.screen{position:relative;background:var(--dark-bg);border-radius:34px;overflow:hidden;aspect-ratio:9/18.5}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:2}
+.hud.top{top:16px}
+.chip{font-family:var(--disp);font-size:10px;letter-spacing:.1em;color:var(--neon);
+      background:rgba(199,255,0,.1);border:1px solid rgba(199,255,0,.35);
+      padding:5px 9px;border-radius:99px;text-shadow:0 0 10px rgba(199,255,0,.8)}
+.chip.cy{color:var(--cyan);background:rgba(0,229,255,.08);border-color:rgba(0,229,255,.35);
+         text-shadow:0 0 10px rgba(0,229,255,.8)}
+.hud.bottom{bottom:18px;align-items:flex-end}
+.fgbox{color:#fff;text-align:left}
+.fgbox .lbl{font-family:var(--disp);font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.55)}
+.fgbox .val{font-family:var(--disp);font-size:26px;color:var(--neon);text-shadow:0 0 14px rgba(199,255,0,.7)}
+.streak{font-family:var(--disp);font-size:15px;color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,.8)}
+
+/* ==== shot chart section ==== */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:20px}
+.court-box{background:var(--surface);border-radius:24px;padding:28px}
+.court-box svg{width:100%;height:auto;display:block}
+.zone{opacity:0;transition:opacity .5s ease}
+.zone.on{opacity:1}
+.zlabel{font-family:var(--disp);font-size:15px;fill:#000}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:18px}
+.feat-list li{display:flex;gap:14px;align-items:flex-start}
+.dot{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,107,0,.12);
+     display:flex;align-items:center;justify-content:center;font-size:17px}
+.feat-list b{display:block;font-size:16px}
+.feat-list span{font-size:14px;color:var(--text2)}
+
+/* ==== dark tracking section ==== */
+.dark{background:var(--dark-bg);color:#fff}
+.dark .sub{color:rgba(255,255,255,.6)}
+.dark .kicker{color:var(--neon)}
+.track-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}
+.tcard{background:var(--dark-surface);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:26px 22px}
+.tcard .disp{font-size:22px;color:var(--neon);text-shadow:0 0 14px rgba(199,255,0,.5)}
+.tcard.cy .disp{color:var(--cyan);text-shadow:0 0 14px rgba(0,229,255,.5)}
+.tcard b{display:block;margin-top:10px;font-size:15px}
+.tcard p{font-size:13px;color:rgba(255,255,255,.55);margin-top:6px}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:99px;background:var(--neon);
+       box-shadow:0 0 10px var(--neon);margin-right:8px;animation:pul 1.2s ease-in-out infinite alternate}
+@keyframes pul{from{opacity:.5}to{opacity:1}}
+
+/* ==== insights ==== */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.card{background:var(--surface);border-radius:20px;padding:28px 24px}
+.card .tag{font-family:var(--disp);font-size:12px;letter-spacing:.16em;color:var(--accent)}
+.card h3{font-size:18px;margin:10px 0 8px}
+.card p{font-size:14px;color:var(--text2)}
+.card .demo{margin-top:18px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13px}
+.demo .mono{font-family:var(--disp);font-size:16px}
+.demo .cold{color:var(--cold)} .demo .hotc{color:var(--hot)}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.07);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent);width:0;transition:width 1s ease}
+.bar.on i{width:var(--w)}
+
+/* ==== privacy strip ==== */
+.strip{background:var(--surface)}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+.strip b{display:block;font-size:17px;margin-top:10px}
+.strip span{font-size:14px;color:var(--text2)}
+.strip .ico{font-size:26px}
+
+/* ==== pricing ==== */
+.price-box{max-width:520px;margin:46px auto 0;background:var(--dark-bg);color:#fff;
+           border-radius:28px;padding:44px 36px;text-align:center;position:relative;overflow:hidden}
+.price-box::before{content:"";position:absolute;inset:-40%;
+  background:radial-gradient(circle at 50% 0%,rgba(255,107,0,.25),transparent 60%)}
+.price-box>*{position:relative}
+.price-head{font-size:24px;font-weight:800}
+.price-big{font-family:var(--disp);font-size:64px;color:var(--accent);margin:10px 0 2px}
+.price-big small{font-size:22px}
+.price-sub{color:rgba(255,255,255,.65);font-size:14px}
+.price-steps{display:flex;justify-content:center;gap:10px;margin:26px 0 8px;flex-wrap:wrap}
+.step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;padding:12px 16px;font-size:13px}
+.step b{display:block;font-size:15px;color:#fff}
+.step span{color:rgba(255,255,255,.55)}
+.price-note{font-size:12px;color:rgba(255,255,255,.45);margin-top:18px}
+
+/* ==== desktop hover polish ==== */
+@media (hover:hover){
+  .card,.tcard{transition:transform .25s ease,box-shadow .25s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.08)}
+  .tcard:hover{transform:translateY(-4px);border-color:rgba(199,255,0,.3)}
+  .btn{transition:transform .15s ease,box-shadow .2s ease}
+  .btn-primary:hover{box-shadow:0 12px 28px rgba(255,107,0,.35)}
+  .btn-ghost:hover{background:#ecece9}
+}
+
+/* ==== footer ==== */
+footer{padding:56px 0 72px;border-top:1px solid rgba(0,0,0,.07)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+footer .small{font-size:12px;color:var(--text2)}
+
+@media (max-width:860px){
+  section{padding:64px 0}
+  .hero{grid-template-columns:1fr;min-height:auto;padding:116px 0 56px;gap:44px;text-align:center}
+  .hero .sub{margin-left:auto;margin-right:auto}
+  .hero-ctas{justify-content:center}
+  .phone{width:min(258px,76vw);border-radius:36px;padding:10px}
+  .screen{border-radius:28px}
+  .phone-wrap::before{inset:-10% -14%}
+  .chart-grid,.track-cards,.cards3,.strip .wrap{grid-template-columns:1fr}
+  .chart-grid{gap:32px}
+  .court-box{padding:18px}
+  .price-box{padding:36px 22px}
+  .price-big{font-size:52px}
+  .price-steps{flex-direction:column;align-items:stretch}
+  .btn{width:100%;text-align:center}
+  .hero-ctas{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#">drilx</a>
+    <a class="nav-cta" href="#price">무료 10세션 시작</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero wrap">
+  <div>
+    <div class="tagline">EVERY SHOT. ON RECORD.</div>
+    <h1>매 슛이,<br><em>기록</em>이 된다.</h1>
+    <p class="sub">폰을 세워두고 던지기만 하세요.
+      drilx가 궤적을 추적하고, 판정하고, 다음에 뭘 고칠지 알려줍니다.
+      전부 폰 안에서 — 영상은 밖으로 나가지 않습니다.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#price">App Store 출시 예정</a>
+      <a class="btn btn-ghost" href="#insight">기능 보기</a>
+    </div>
+    <p class="hero-note">무료 10세션 · 이후 ₩19,900 한 번이면 평생</p>
+  </div>
+
+  <div class="phone-wrap reveal">
+  <div class="phone">
+    <div class="screen">
+      <div class="hud top">
+        <span class="chip"><span class="pulse"></span>SESSION ACTIVE <span id="clock">00:00</span></span>
+        <span class="chip cy">RIM LOCKED</span>
+      </div>
+      <canvas id="court" width="640" height="1316"></canvas>
+      <div class="hud bottom">
+        <div class="fgbox">
+          <div class="lbl">FIELD GOAL</div>
+          <div class="val"><span id="fgm">0</span>/<span id="fga">0</span></div>
+        </div>
+        <div class="streak" id="streak"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</header>
+
+<!-- ================= SHOT CHART ================= -->
+<section id="chart">
+  <div class="wrap">
+    <div class="kicker">ZONE SHOT CHART</div>
+    <h2>어디서 강하고, 어디서 약한지<br>코트 위에 그려집니다</h2>
+    <p class="sub">모든 슛은 위치와 함께 저장됩니다. NBA 스타일 존 차트가
+      세션마다, 그리고 통산으로 쌓입니다.</p>
+
+    <div class="chart-grid">
+      <div class="court-box reveal">
+        <svg id="zonesvg" viewBox="0 0 500 470" role="img" aria-label="농구 하프코트 10존 샷차트 예시">
+          <!-- 코트 바탕 -->
+          <rect x="10" y="10" width="480" height="450" fill="#fff"/>
+          <!-- 10존 풀타일 (흰 스트로크 = 타일 경계, 순차 점등) -->
+          <g stroke="#fff" stroke-width="3">
+            <rect class="zone" data-i="0" x="185" y="10"  width="130" height="150" fill="#fabf2e" opacity="0"/>
+            <rect class="zone" data-i="1" x="10"  y="10"  width="60"  height="150" fill="#73cc4d" opacity="0"/>
+            <rect class="zone" data-i="2" x="70"  y="10"  width="115" height="150" fill="#73cc4d" opacity="0"/>
+            <rect class="zone" data-i="3" x="315" y="10"  width="115" height="150" fill="#fabf2e" opacity="0"/>
+            <rect class="zone" data-i="4" x="430" y="10"  width="60"  height="150" fill="#e64d3d" opacity="0"/>
+            <rect class="zone" data-i="5" x="10"  y="160" width="130" height="140" fill="#e64d3d" opacity="0"/>
+            <rect class="zone" data-i="6" x="140" y="160" width="220" height="140" fill="#73cc4d" opacity="0"/>
+            <rect class="zone" data-i="7" x="360" y="160" width="130" height="140" fill="#fabf2e" opacity="0"/>
+            <rect class="zone" data-i="8" x="10"  y="300" width="240" height="160" fill="#e64d3d" opacity="0"/>
+            <rect class="zone" data-i="9" x="250" y="300" width="240" height="160" fill="#73cc4d" opacity="0"/>
+          </g>
+          <!-- 코트 라인 (존 위에 스트로크) -->
+          <rect x="10" y="10" width="480" height="450" fill="none" stroke="#000" stroke-width="3"/>
+          <rect x="185" y="10" width="130" height="150" fill="none" stroke="#000" stroke-width="2.5"/>
+          <circle cx="250" cy="160" r="46" fill="none" stroke="#000" stroke-width="2.5"/>
+          <path d="M70 10 L70 140 Q250 430 430 140 L430 10" fill="none" stroke="#000" stroke-width="3"/>
+          <circle cx="250" cy="52" r="9" fill="none" stroke="#000" stroke-width="3"/>
+          <line x1="215" y1="38" x2="285" y2="38" stroke="#000" stroke-width="3"/>
+          <!-- 라벨 -->
+          <text class="zlabel zone" data-i="1" x="40"  y="90"  text-anchor="middle" opacity="0">61%</text>
+          <text class="zlabel zone" data-i="2" x="128" y="90"  text-anchor="middle" opacity="0">55%</text>
+          <text class="zlabel zone" data-i="0" x="250" y="126" text-anchor="middle" opacity="0">44%</text>
+          <text class="zlabel zone" data-i="3" x="372" y="90"  text-anchor="middle" opacity="0">41%</text>
+          <text class="zlabel zone" data-i="4" x="460" y="90"  text-anchor="middle" opacity="0">28%</text>
+          <text class="zlabel zone" data-i="5" x="72"  y="235" text-anchor="middle" opacity="0">33%</text>
+          <text class="zlabel zone" data-i="6" x="250" y="242" text-anchor="middle" opacity="0">52%</text>
+          <text class="zlabel zone" data-i="7" x="428" y="235" text-anchor="middle" opacity="0">46%</text>
+          <text class="zlabel zone" data-i="8" x="128" y="390" text-anchor="middle" opacity="0">31%</text>
+          <text class="zlabel zone" data-i="9" x="372" y="390" text-anchor="middle" opacity="0">50%</text>
+        </svg>
+      </div>
+
+      <ul class="feat-list">
+        <li class="reveal"><span class="dot">🎯</span>
+          <div><b>자동 판정 + 1탭 수정</b>
+          <span>AI가 메이크/미스를 판정하고, 틀리면 리포트에서 한 번의 탭으로 고칩니다. 통계는 즉시 반영.</span></div></li>
+        <li class="reveal"><span class="dot">🔊</span>
+          <div><b>음성 카운트 + 스트릭</b>
+          <span>"Make. 12 of 15. 5 in a row!" — 폰을 보지 않아도 흐름을 압니다.</span></div></li>
+        <li class="reveal"><span class="dot">📈</span>
+          <div><b>세션 리포트 5초</b>
+          <span>세션이 끝나면 성공률·존별 분포·릴리즈 각도가 바로 뜹니다.</span></div></li>
+        <li class="reveal"><span class="dot">🎬</span>
+          <div><b>세션 영상 녹화 + 공유</b>
+          <span>연습 영상에 메이크/미스 마커를 얹어 인스타로. 주간 성장 카드도 한 번에.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRACKING (dark) ================= -->
+<section class="dark">
+  <div class="wrap">
+    <div class="kicker">ON-DEVICE AI</div>
+    <h2>서버가 아니라, 당신의 폰이 봅니다</h2>
+    <p class="sub">온디바이스 컴퓨터 비전이 공의 궤적을 실시간으로 추적합니다.
+      백보드 기반 3D 캘리브레이션과 물리 검증 게이트가 가짜 슛을 걸러냅니다.
+      영상도, 기록도 폰 밖으로 나가지 않습니다.</p>
+    <div class="track-cards">
+      <div class="tcard reveal">
+        <span class="disp">3D</span>
+        <b>백보드 기반 캘리브레이션</b>
+        <p>백보드 규격으로 림의 3D 위치를 잡아 거리·깊이를 계산합니다. 바닥 스캔 없이.</p>
+      </div>
+      <div class="tcard cy reveal">
+        <span class="disp">PHYSICS</span>
+        <b>물리 검증 게이트</b>
+        <p>중력을 따르지 않는 움직임은 슛이 아닙니다. 패스·그림자·손은 기록되지 않습니다.</p>
+      </div>
+      <div class="tcard reveal">
+        <span class="disp">0&nbsp;SERVER</span>
+        <b>업로드 없음</b>
+        <p>추론은 전부 기기 안에서. 계정도, 클라우드도 필요 없습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSIGHTS ================= -->
+<section id="insight">
+  <div class="wrap">
+    <div class="kicker">COACHING LAYER</div>
+    <h2>숫자를 세는 앱은 많습니다.<br>다음에 뭘 할지 말해주는 앱은 drilx뿐.</h2>
+    <p class="sub">슛마다 저장되는 3D 분석이 처방이 됩니다.</p>
+
+    <div class="cards3">
+      <div class="card reveal">
+        <span class="tag">FOCUS AREA</span>
+        <h3>오늘은 여기부터</h3>
+        <p>표본은 충분한데 성공률이 가장 낮은 존을 골라 알려줍니다.</p>
+        <div class="demo">
+          왼쪽 코너 3 <span class="mono cold">28%</span>
+          <div class="bar" style="--w:28%"><i></i></div>
+          <div style="margin-top:8px;color:var(--text2)">오늘은 여기부터 던져볼까요?</div>
+        </div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">CONSISTENCY</span>
+        <h3>메이크 vs 미스</h3>
+        <p>들어간 슛과 안 들어간 슛의 릴리즈 각도를 대조합니다.</p>
+        <div class="demo">
+          MAKES <span class="mono hotc">51.2°</span> · MISSES <span class="mono cold">46.8°</span>
+          <div style="margin-top:8px;color:var(--text2)">미스는 평균 4.4° 낮게 나갑니다 — 아크를 조금 높여보세요.</div>
+        </div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">PERSONAL BEST</span>
+        <h3>기록은 자산</h3>
+        <p>통산 슛·최고 세션·최장 스트릭. 경신하는 순간 배지가 뜹니다.</p>
+        <div class="demo">
+          <span class="mono">🏆 NEW PERSONAL BEST</span>
+          <div style="margin-top:8px;color:var(--text2)">주간 성장 리포트로 지난주의 나와 비교하세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRIVACY STRIP ================= -->
+<section class="strip">
+  <div class="wrap">
+    <div class="reveal"><div class="ico">🚫</div><b>구독 없음</b><span>매달 청구되는 요금이 없습니다</span></div>
+    <div class="reveal"><div class="ico">👤</div><b>계정 없음</b><span>가입 절차 없이 바로 시작</span></div>
+    <div class="reveal"><div class="ico">📱</div><b>기록은 폰에만</b><span>영상·데이터 서버 전송 0</span></div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="price">
+  <div class="wrap" style="text-align:center">
+    <div class="kicker">PRICING</div>
+    <h2>2만 원, 평생 코치.</h2>
+    <p class="sub" style="margin-left:auto;margin-right:auto">
+      구독 앱은 매달 청구됩니다. drilx는 한 번이면 끝 — 레슨 1회 값도 안 됩니다.</p>
+
+    <div class="price-box reveal">
+      <div class="price-head">drilx Pro</div>
+      <div class="price-big"><small>₩</small>19,900</div>
+      <div class="price-sub">일회성 결제 · 평생 이용 · 추가 과금 없음</div>
+      <div class="price-steps">
+        <div class="step"><b>1 — 무료 10세션</b><span>모든 기능 그대로</span></div>
+        <div class="step"><b>2 — 마음에 들면</b><span>₩19,900 한 번</span></div>
+        <div class="step"><b>3 — 끝</b><span>평생, 전부 열림</span></div>
+      </div>
+      <a class="btn btn-primary" href="#" style="margin-top:14px" aria-disabled="true">App Store 출시 예정</a>
+      <div class="price-note">출시 시점 가격은 변동될 수 있습니다 · 결제/환불은 Apple App Store 정책을 따릅니다</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">drilx</span>
+    <span class="small">© 2026 drilx · 문의 playlab.coach@gmail.com</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- scroll reveal + zone/bars 점등 ---- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      e.target.classList.add("on");
+      io.unobserve(e.target);
+    });
+  },{threshold:.25});
+  document.querySelectorAll(".reveal,.bar").forEach(function(el){ io.observe(el); });
+
+  var zio = new IntersectionObserver(function(entries){
+    if(!entries[0].isIntersecting) return;
+    var zones = [].slice.call(document.querySelectorAll("#zonesvg .zone"));
+    zones.sort(function(a,b){ return +a.dataset.i - +b.dataset.i; });
+    zones.forEach(function(z,idx){
+      setTimeout(function(){ z.classList.add("on"); }, reduced ? 0 : 160*idx);
+    });
+    zio.disconnect();
+  },{threshold:.4});
+  var svg = document.getElementById("zonesvg");
+  if(svg) zio.observe(svg);
+
+  /* ---- phone mock: 세션 클락 + FG 카운트 + 스트릭 ---- */
+  var clock = document.getElementById("clock"),
+      fgm = document.getElementById("fgm"), fga = document.getElementById("fga"),
+      streakEl = document.getElementById("streak");
+  var t = 105, makes = 0, attempts = 0, streak = 0;
+
+  function tickClock(){
+    t++;
+    clock.textContent = String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+  }
+  setInterval(tickClock, 1000); tickClock();
+
+  /* ---- 궤적 캔버스: 포물선 아크 → 림 (반복) ---- */
+  var cv = document.getElementById("court"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var rim = {x: W*0.72, y: H*0.30};
+  var start = {x: W*0.16, y: H*0.78};
+  var trail = [], progress = 0, made = true;
+
+  function drawStatic(){
+    ctx.clearRect(0,0,W,H);
+    // 코트 바닥 라인 (원근 느낌의 수평선)
+    ctx.strokeStyle = "rgba(199,255,0,0.18)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, H*0.82); ctx.lineTo(W, H*0.86); ctx.stroke();
+    // 백보드 + 림 (네온)
+    ctx.strokeStyle = "rgba(0,229,255,0.9)";
+    ctx.shadowColor = "rgba(0,229,255,0.9)"; ctx.shadowBlur = 14;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(rim.x+26, rim.y-92, 10, 120);          // 보드
+    ctx.beginPath(); ctx.moveTo(rim.x-34, rim.y); ctx.lineTo(rim.x+30, rim.y); ctx.stroke(); // 림
+    // 네트
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(0,229,255,0.35)"; ctx.lineWidth = 2;
+    for(var i=0;i<4;i++){
+      ctx.beginPath();
+      ctx.moveTo(rim.x-28+i*18, rim.y);
+      ctx.lineTo(rim.x-18+i*13, rim.y+46);
+      ctx.stroke();
+    }
+  }
+
+  function arcPoint(p){
+    var x = start.x + (rim.x - 8 - start.x) * p;
+    var peak = H * 0.17;
+    var a = 4 * ((start.y + rim.y)/2 - peak);
+    var y = (1-p)*start.y + p*rim.y - a*p*(1-p);
+    return {x:x, y:y};
+  }
+
+  function frame(){
+    drawStatic();
+    progress += made ? 0.012 : 0.012;
+    if(progress >= 1.25){          // 림 통과 후 잠깐 여운
+      progress = 0;
+      attempts++;
+      if(made){ makes++; streak++; } else { streak = 0; }
+      if(attempts > 19){ attempts = 0; makes = 0; streak = 0; }
+      fgm.textContent = makes; fga.textContent = attempts;
+      // 소문자 x — Anton에 U+00D7(×) 글리프가 없어 폴백 렌더가 어색하다.
+      streakEl.textContent = streak >= 2 ? "STREAK x" + streak : "";
+      made = Math.random() < 0.68;  // 데모 성공률
+      trail = [];
+    }
+    var p = Math.min(progress, 1);
+    var pt = arcPoint(p);
+    trail.push(pt); if(trail.length > 34) trail.shift();
+    // 트레일
+    for(var i=0;i<trail.length;i++){
+      var al = i/trail.length;
+      ctx.fillStyle = "rgba(199,255,0," + (al*0.5) + ")";
+      ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, 4 + al*3, 0, 7); ctx.fill();
+    }
+    // 공
+    var drop = progress > 1 ? (progress-1) * (made ? 260 : -40) : 0;
+    var bx = progress > 1 ? (made ? rim.x - 8 : rim.x - 8 - (progress-1)*180) : pt.x;
+    var by = progress > 1 ? rim.y + drop : pt.y;
+    ctx.fillStyle = "#ff6b00";
+    ctx.shadowColor = "rgba(255,107,0,0.9)"; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(bx, by, 13, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+
+  if(reduced){
+    drawStatic();
+    fgm.textContent = 12; fga.textContent = 19; streakEl.textContent = "STREAK ×5";
+  } else {
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
