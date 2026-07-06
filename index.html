@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="drilx — 농구 슛 분석 앱">
 <meta name="twitter:description" content="10존 샷차트로 약점을 찾다. 구독 없이 한 번이면 평생.">
 <meta name="twitter:image" content="https://drilx.app/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ff6b00'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ff4103'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
@@ -25,18 +25,19 @@
 <style>
 /* ==== drilx design tokens — 앱 DrilxTheme 미러 ==== */
 :root{
-  --bg:#ffffff;
-  --surface:#f5f5f3;
-  --text:#000000;
-  --text2:rgba(0,0,0,.55);
-  --accent:#ff6b00;              /* Classic Energy orange (1.0,.42,0) */
-  --accent2:#f5a361;
-  --hot:#73cc4d;                 /* zone ≥50% */
+  --bg:#001621;                  /* main ground — deep navy */
+  --surface:#082735;             /* cards on the navy ground */
+  --text:#eef3f4;
+  --text2:rgba(238,243,244,.58);
+  --accent:#ff4103;              /* main accent — red-orange */
+  --accent2:#ff8a5e;             /* lighter accent tint */
+  --hot:#73cc4d;                 /* zone ≥50% (shot-chart heatmap, kept) */
   --warm:#fabf2e;                /* 40–50% */
   --cold:#e64d3d;                /* <40% */
-  --dark-bg:#050508;             /* Future Tech */
-  --dark-surface:#12141a;
-  --neon:#c7ff00;                /* neon lime (.78,1,0) */
+  --dark-bg:#00101a;             /* deeper bands (on-device / price) */
+  --dark-surface:#0a2a38;
+  --chart-bg:#f4f4f2;            /* shot-chart stays a light diagram card */
+  --neon:#c7ff00;                /* neon lime — phone screen only (kept) */
   --cyan:#00e5ff;
   --disp:'Anton',sans-serif;     /* 영문 디스플레이 전용 — 한글 금지 */
   --body:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
@@ -61,8 +62,8 @@ h2{font-size:clamp(26px,4.2vw,44px);font-weight:800;letter-spacing:-.02em;line-h
 }
 
 /* ==== nav ==== */
-nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.82);
-    backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,0,0,.06)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(0,22,33,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{font-family:var(--disp);font-size:24px;color:var(--accent);text-decoration:none}
 .nav-cta{font-size:13px;font-weight:700;color:#fff;background:var(--accent);
@@ -86,7 +87,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 /* phone mock — Future Tech 화면 */
 .phone-wrap{position:relative;display:flex;justify-content:center}
 .phone-wrap::before{content:"";position:absolute;inset:-14% -22%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,107,0,.15),transparent 72%)}
+  background:radial-gradient(closest-side,rgba(255,65,3,.18),transparent 72%)}
 .phone{position:relative;width:min(330px,84vw);background:#111;border-radius:44px;padding:12px;
        box-shadow:0 30px 70px rgba(0,0,0,.28)}
 .screen{position:relative;background:var(--dark-bg);border-radius:34px;overflow:hidden;aspect-ratio:9/18.5}
@@ -106,14 +107,14 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 
 /* ==== shot chart section ==== */
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:20px}
-.court-box{background:var(--surface);border-radius:24px;padding:28px}
+.court-box{background:var(--chart-bg);border-radius:24px;padding:28px}
 .court-box svg{width:100%;height:auto;display:block}
 .zone{opacity:0;transition:opacity .5s ease}
 .zone.on{opacity:1}
 .zlabel{font-family:var(--disp);font-size:15px;fill:#000}
 .feat-list{list-style:none;display:flex;flex-direction:column;gap:18px}
 .feat-list li{display:flex;gap:14px;align-items:flex-start}
-.dot{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,107,0,.12);
+.dot{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,65,3,.15);
      display:flex;align-items:center;justify-content:center;font-size:17px}
 .feat-list b{display:block;font-size:16px}
 .feat-list span{font-size:14px;color:var(--text2)}
@@ -138,10 +139,10 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .card .tag{font-family:var(--disp);font-size:12px;letter-spacing:.16em;color:var(--accent)}
 .card h3{font-size:18px;margin:10px 0 8px}
 .card p{font-size:14px;color:var(--text2)}
-.card .demo{margin-top:18px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13px}
+.card .demo{margin-top:18px;background:rgba(255,255,255,.05);border-radius:14px;padding:14px 16px;font-size:13px}
 .demo .mono{font-family:var(--disp);font-size:16px}
 .demo .cold{color:var(--cold)} .demo .hotc{color:var(--hot)}
-.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.07);margin-top:8px;overflow:hidden}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.13);margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--accent);width:0;transition:width 1s ease}
 .bar.on i{width:var(--w)}
 
@@ -156,7 +157,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .price-box{max-width:520px;margin:46px auto 0;background:var(--dark-bg);color:#fff;
            border-radius:28px;padding:44px 36px;text-align:center;position:relative;overflow:hidden}
 .price-box::before{content:"";position:absolute;inset:-40%;
-  background:radial-gradient(circle at 50% 0%,rgba(255,107,0,.25),transparent 60%)}
+  background:radial-gradient(circle at 50% 0%,rgba(255,65,3,.28),transparent 60%)}
 .price-box>*{position:relative}
 .price-head{font-size:24px;font-weight:800}
 .price-big{font-family:var(--disp);font-size:64px;color:var(--accent);margin:10px 0 2px}
@@ -175,12 +176,12 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
   .card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.08)}
   .tcard:hover{transform:translateY(-4px);border-color:rgba(199,255,0,.3)}
   .btn{transition:transform .15s ease,box-shadow .2s ease}
-  .btn-primary:hover{box-shadow:0 12px 28px rgba(255,107,0,.35)}
-  .btn-ghost:hover{background:#ecece9}
+  .btn-primary:hover{box-shadow:0 12px 28px rgba(255,65,3,.42)}
+  .btn-ghost:hover{background:#0d3446}
 }
 
 /* ==== footer ==== */
-footer{padding:56px 0 72px;border-top:1px solid rgba(0,0,0,.07)}
+footer{padding:56px 0 72px;border-top:1px solid rgba(255,255,255,.08)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
 footer .small{font-size:12px;color:var(--text2)}
 footer .small a{color:var(--accent);text-decoration:none}
@@ -528,8 +529,8 @@ footer .small a:hover{text-decoration:underline}
     var drop = progress > 1 ? (progress-1) * (made ? 260 : -40) : 0;
     var bx = progress > 1 ? (made ? rim.x - 8 : rim.x - 8 - (progress-1)*180) : pt.x;
     var by = progress > 1 ? rim.y + drop : pt.y;
-    ctx.fillStyle = "#ff6b00";
-    ctx.shadowColor = "rgba(255,107,0,0.9)"; ctx.shadowBlur = 18;
+    ctx.fillStyle = "#ff4103";
+    ctx.shadowColor = "rgba(255,65,3,0.9)"; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.arc(bx, by, 13, 0, 7); ctx.fill();
     ctx.shadowBlur = 0;
     requestAnimationFrame(frame);
