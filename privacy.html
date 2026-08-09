@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>drilx — 개인정보처리방침</title>
-<meta name="description" content="drilx 개인정보처리방침 — 온디바이스 처리, 로그인·백업은 선택, 이메일·기록만 최소 수집.">
+<meta name="description" content="drilx 개인정보처리방침 — 개인정보를 수집하지 않습니다. 모든 분석은 기기 안에서 처리되고, 서버로 전송되는 데이터가 없습니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ff6b00'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -27,6 +27,7 @@
   .updated{color:var(--ink-soft);font-size:13px;margin:4px 0 28px}
   .lead{font-size:17px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
     border-left:4px solid var(--accent);border-radius:10px;padding:18px 20px;margin:0 0 32px}
+  .lead-en{color:var(--ink-soft);font-size:13.5px;margin:10px 0 0}
   h2{font-size:19px;font-weight:700;margin:34px 0 10px;letter-spacing:-.01em}
   p,li{color:var(--ink-soft);font-size:15.5px}
   strong{color:var(--ink)}
@@ -52,42 +53,47 @@
 <main class="wrap">
   <div class="eyebrow">Privacy</div>
   <h1>개인정보처리방침</h1>
-  <p class="updated">최종 업데이트: 2026-07-06 · 문의 playlab.coach@gmail.com</p>
+  <p class="updated">최종 업데이트: 2026-08-10 · 문의 playlab.coach@gmail.com</p>
 
-  <p class="lead">drilx는 슛 분석을 <strong>전부 기기 안(온디바이스)에서</strong> 처리합니다.
-    카메라 영상은 서버로 전송되지 않습니다. 아래 항목은 <strong>사용자가 스스로 선택할 때만</strong> 수집됩니다.</p>
+  <p class="lead">drilx는 <strong>개인정보를 수집하지 않습니다.</strong>
+    슛 분석은 전부 기기 안(온디바이스)에서 처리되고, 카메라 영상을 포함해
+    <strong>어떤 데이터도 서버로 전송되지 않습니다.</strong> 앱은 계정·로그인 없이 동작하며
+    네트워크 요청 자체를 만들지 않습니다.
+    <span class="lead-en">drilx collects no personal data. All processing happens
+    on your device; nothing is ever uploaded.</span></p>
 
-  <h2>1. 수집하는 정보와 목적</h2>
+  <h2>1. 수집하는 개인정보</h2>
+  <p><strong>없습니다.</strong> 다음 항목을 포함해 어떤 개인정보도 수집·전송하지 않습니다.</p>
+  <ul>
+    <li>이메일·이름·연락처 — 수집하지 않음 (계정 기능 없음)</li>
+    <li>카메라 영상 — 기기 밖으로 나가지 않음</li>
+    <li>위치 정보 — 접근하지 않음</li>
+    <li>결제 정보 — Apple 인앱결제가 단독 처리하며, 개발자는 카드번호 등 결제정보를 수신하지 않음</li>
+    <li>광고 식별자·행태 추적 — 사용하지 않음</li>
+  </ul>
+
+  <h2>2. 기기에만 저장되는 정보</h2>
+  <p>아래 데이터는 이용 중 <strong>사용자의 기기 안에만</strong> 저장됩니다.
+    서버 전송·외부 제공이 없으므로 개인정보 "수집"에 해당하지 않지만, 투명성을 위해 밝힙니다.</p>
   <table>
-    <tr><th>항목</th><th>수집 시점</th><th>목적</th><th>보관</th></tr>
-    <tr><td>이메일</td><td>로그인(구글/Apple)을 <strong>선택</strong>했을 때</td><td>계정 식별 · 기기 간 복원</td><td>계정 삭제 시까지</td></tr>
-    <tr><td>기록 데이터<br>(슛 좌표·성공/실패·분석값·시각)</td><td><strong>백업을 켰을 때만</strong> 업로드</td><td>다른 기기에서 복원</td><td>계정/백업 삭제 시까지</td></tr>
+    <tr><th>항목</th><th>생성 시점</th><th>삭제 방법</th></tr>
+    <tr><td>슛 기록 (좌표·성공/실패·통계)</td><td>세션 진행 시 자동</td><td>앱 삭제 시 함께 제거</td></tr>
+    <tr><td>닉네임 (프로필 표시용)</td><td>직접 입력했을 때</td><td>프로필에서 수정, 앱 삭제 시 제거</td></tr>
+    <tr><td>세션 영상과 분석 데이터</td><td><strong>녹화를 직접 켰을 때만</strong> (기본 꺼짐, 녹화 중 REC 표시)</td><td>앱 내 보관함에서 개별 삭제(스와이프), 앱 삭제 시 전부 제거</td></tr>
   </table>
-  <ul>
-    <li>로그인·백업 <strong>없이도 모든 기능</strong>을 사용할 수 있습니다(로컬 저장이 기본).</li>
-    <li>위치·연락처·카메라 영상·결제정보는 <strong>수집하지 않습니다</strong>(결제는 Apple 인앱결제가 처리).</li>
-  </ul>
 
-  <h2>2. 처리 위탁 / 저장</h2>
-  <ul>
-    <li>계정·백업 저장: Supabase(백엔드 서비스).</li>
-    <li>인증: 구글 / Apple(로그인을 선택한 경우).</li>
-  </ul>
+  <h2>3. 제3자 제공·처리 위탁</h2>
+  <p><strong>없습니다.</strong> 외부 분석 도구·광고 SDK·클라우드 백엔드를 사용하지 않습니다.</p>
 
-  <h2>3. 이용자 권리</h2>
-  <ul>
-    <li><strong>계정 삭제</strong>: 앱 내 [계정] → [계정 삭제]. 삭제 시 이메일·백업 기록이 서버에서 즉시 파기됩니다(연쇄 삭제). 기기의 로컬 기록은 앱 삭제로 제거됩니다.</li>
-    <li>열람·정정·처리정지 요청: 문의처(playlab.coach@gmail.com)로 접수.</li>
-  </ul>
+  <h2>4. 아동의 개인정보</h2>
+  <p>drilx는 연령과 무관하게 어떤 개인정보도 수집하지 않으므로,
+    만 14세 미만 아동의 개인정보 역시 수집되지 않습니다.</p>
 
-  <h2>4. 보안</h2>
-  <ul>
-    <li>통신은 HTTPS/TLS로 암호화됩니다.</li>
-    <li>로그인 토큰은 기기 Keychain(현재 기기 전용)에 저장됩니다.</li>
-    <li>백업 데이터는 Row-Level Security로 <strong>본인만</strong> 접근할 수 있습니다.</li>
-  </ul>
+  <h2>5. 방침의 변경</h2>
+  <p>향후 계정·백업 등 서버 연동 기능이 추가되면 그 전에 본 방침을 개정하고
+    앱과 이 페이지를 통해 알립니다. 개정 전까지는 위 무수집 원칙이 그대로 적용됩니다.</p>
 
-  <h2>5. 문의</h2>
+  <h2>6. 문의</h2>
   <p>개인정보 관련 문의: <a href="mailto:playlab.coach@gmail.com">playlab.coach@gmail.com</a></p>
 </main>
 
